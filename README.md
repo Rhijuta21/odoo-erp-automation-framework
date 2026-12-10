@@ -75,14 +75,18 @@ python seed_all.py
 Re-running `seed_all.py` is safe — it's idempotent and upserts by business
 key (login, email, default_code, etc.) instead of creating duplicates.
 
-### 3. Run Selenium Java suite
+### 4. Run Selenium Java suite
+
+Requires Java 17+ and Maven 3.9+ on PATH.
 
 ```bash
 cd selenium-java
+cp .env.example .env   # adjust BROWSER/HEADLESS as needed
 mvn clean test
+mvn io.qameta.allure:allure-maven:report   # HTML report in target/site/allure-maven-plugin-report
 ```
 
-### 4. Run Playwright TypeScript suite
+### 5. Run Playwright TypeScript suite
 
 ```bash
 cd playwright-typescript
