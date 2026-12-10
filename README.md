@@ -1,0 +1,85 @@
+# Odoo ERP – End-to-End Automation Framework
+
+Enterprise-style QA automation portfolio project targeting **Odoo 20.0 Community Edition**,
+covering UI automation (Selenium Java + Playwright TypeScript), API testing, database
+validation, and AI-agentic exploratory testing.
+
+> Built against a disposable local Docker instance with dedicated test data only.
+> No production systems or real customer data are ever used.
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Application Under Test | Odoo 20.0 Community (Docker `odoo:20.0`) |
+| Database | PostgreSQL 16 |
+| UI Automation #1 | Selenium WebDriver 4 + Java 17 + TestNG + Maven |
+| UI Automation #2 | Playwright + TypeScript |
+| API Testing | REST Assured (Java) + Playwright `APIRequestContext` (TS) |
+| DB Validation | PostgreSQL assertions (accounting / stock / reconciliation) |
+| AI Agentic Testing | Anthropic Claude (provider-abstracted) |
+| Reporting | Allure |
+| CI/CD | GitHub Actions |
+
+## Project Structure
+
+```
+docker/                     Docker Compose for Odoo 20 + Postgres 16
+test-data/                  XML-RPC/ORM seed scripts (idempotent)
+selenium-java/               Selenium + TestNG + Maven framework
+playwright-typescript/      Playwright + TS framework
+ai-agentic-testing/         Claude-backed natural-language test agent
+api-tests/                  API-level test suites
+database-validation/        DB-level assertion helpers
+test-cases/                 Manual-style test case documentation
+docs/interview-preparation/ Interview prep docs (architecture, Q&A, etc.)
+.github/workflows/          CI pipelines
+```
+
+## Business Workflows Covered
+
+1. Lead-to-Cash (CRM → Sales → Delivery → Invoice → Payment)
+2. Procure-to-Pay (Vendor → RFQ/PO → Receipt → Bill → Payment)
+3. Inventory Management (Product → Stock → Valuation)
+4. Return-to-Refund (Return → Credit Note → Refund)
+5. Multi-Company (Isolation, roles, company-specific reporting)
+6. Approval Workflow (Submission → Review → Approve/Reject → Audit trail)
+
+## Local Setup
+
+### 1. Start Odoo + PostgreSQL
+
+```bash
+cd docker
+docker compose up -d
+```
+
+Odoo will be available at http://localhost:8069 (create the test database
+`odoo_qa` on first run).
+
+### 2. Seed Test Data
+
+```bash
+cd test-data
+python seed_all.py
+```
+
+### 3. Run Selenium Java suite
+
+```bash
+cd selenium-java
+mvn clean test
+```
+
+### 4. Run Playwright TypeScript suite
+
+```bash
+cd playwright-typescript
+npm install
+npx playwright test
+```
+
+## Status
+
+Work in progress — see `docs/interview-preparation/PROJECT_OVERVIEW.md` for
+full architecture and milestone tracking.
