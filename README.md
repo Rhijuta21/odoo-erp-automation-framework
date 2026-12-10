@@ -88,10 +88,16 @@ mvn io.qameta.allure:allure-maven:report   # HTML report in target/site/allure-m
 
 ### 5. Run Playwright TypeScript suite
 
+Requires Node 20+.
+
 ```bash
 cd playwright-typescript
+cp .env.example .env
 npm install
-npx playwright test
+npx playwright install chromium firefox webkit
+npx playwright test tests/smoke
+npm run report         # HTML report
+npm run allure:generate && npm run allure:open   # Allure report
 ```
 
 ## Status
