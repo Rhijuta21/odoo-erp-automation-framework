@@ -83,3 +83,11 @@ npx playwright test
 
 Work in progress — see `docs/interview-preparation/PROJECT_OVERVIEW.md` for
 full architecture and milestone tracking.
+
+## Test Credentials (local only — never use in production)
+
+| Field | Value |
+|---|---|
+| Database | `odoo_qa` |
+| Admin login | `admin` |
+| Admin password | `admin_dev_pw` |
