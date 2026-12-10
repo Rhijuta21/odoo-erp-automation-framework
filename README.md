@@ -57,12 +57,23 @@ docker compose up -d
 Odoo will be available at http://localhost:8069 (create the test database
 `odoo_qa` on first run).
 
-### 2. Seed Test Data
+### 2. Install required Odoo apps (one-time, after creating the database)
+
+```bash
+docker exec odoo20-app odoo module install -d odoo_qa crm sale_management purchase stock account
+```
+
+### 3. Seed Test Data
 
 ```bash
 cd test-data
+pip install -r requirements.txt
+cp .env.example .env   # adjust if your local Odoo differs from the defaults
 python seed_all.py
 ```
+
+Re-running `seed_all.py` is safe — it's idempotent and upserts by business
+key (login, email, default_code, etc.) instead of creating duplicates.
 
 ### 3. Run Selenium Java suite
 

@@ -4,6 +4,11 @@
 !.env.example
 **/secrets/
 
+# Seed script output (local record ids, regenerate via seed_all.py)
+test-data/seed_manifest.json
+test-data/__pycache__/
+test-data/seeders/__pycache__/
+
 # Playwright
 playwright-typescript/node_modules/
 playwright-typescript/test-results/

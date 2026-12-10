@@ -1,0 +1,99 @@
+"""Single source of truth for seeded test data.
+
+Both the Selenium and Playwright suites read fixed identifiers from here
+(e.g. via exported JSON) instead of hardcoding emails/names in each
+framework, so a seed change only has to happen once.
+"""
+
+COMPANIES = [
+    {"name": "QA Prime Inc", "code": "QA1"},
+    {"name": "QA Secondary Ltd", "code": "QA2"},
+]
+
+USERS = [
+    {
+        "login": "qa.sales.manager@example.test",
+        "name": "QA Sales Manager",
+        "groups": ["Sales / Administrator"],
+        "company": "QA Prime Inc",
+    },
+    {
+        "login": "qa.sales.rep@example.test",
+        "name": "QA Sales Rep",
+        "groups": ["Sales / User: All Documents"],
+        "company": "QA Prime Inc",
+    },
+    {
+        "login": "qa.inventory.manager@example.test",
+        "name": "QA Inventory Manager",
+        "groups": ["Inventory/Administrator"],
+        "company": "QA Prime Inc",
+    },
+    {
+        "login": "qa.accountant@example.test",
+        "name": "QA Accountant",
+        "groups": ["Accounting / Administrator"],
+        "company": "QA Prime Inc",
+    },
+    {
+        "login": "qa.approver@example.test",
+        "name": "QA Approval Manager",
+        "groups": ["Sales / Administrator"],
+        "company": "QA Prime Inc",
+    },
+    {
+        "login": "qa.company2.user@example.test",
+        "name": "QA Company2 User",
+        "groups": ["Sales / User: All Documents"],
+        "company": "QA Secondary Ltd",
+    },
+]
+
+CUSTOMERS = [
+    {"name": "QA Customer One", "email": "qa.customer.one@example.test", "is_company": True},
+    {"name": "QA Customer Two", "email": "qa.customer.two@example.test", "is_company": True},
+]
+
+VENDORS = [
+    {"name": "QA Vendor One", "email": "qa.vendor.one@example.test", "is_company": True},
+    {"name": "QA Vendor Two", "email": "qa.vendor.two@example.test", "is_company": True},
+]
+
+PRODUCT_CATEGORIES = [
+    {"name": "QA Storable Goods"},
+]
+
+PRODUCTS = [
+    {
+        "name": "QA Widget Standard",
+        "default_code": "QA-WIDGET-STD",
+        "list_price": 100.0,
+        "standard_price": 60.0,
+        "type": "consu",
+        "is_storable": True,
+        "category": "QA Storable Goods",
+        "costing_method": "fifo",
+    },
+    {
+        "name": "QA Widget Premium",
+        "default_code": "QA-WIDGET-PRM",
+        "list_price": 250.0,
+        "standard_price": 150.0,
+        "type": "consu",
+        "is_storable": True,
+        "category": "QA Storable Goods",
+        "costing_method": "fifo",
+    },
+    {
+        "name": "QA Service Consulting",
+        "default_code": "QA-SERVICE-CONSULT",
+        "list_price": 500.0,
+        "standard_price": 0.0,
+        "type": "service",
+        "is_storable": False,
+        "category": None,
+        "costing_method": None,
+    },
+]
+
+DEFAULT_PASSWORD = "QaTest@12345"
