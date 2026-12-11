@@ -1,0 +1,53 @@
+# Environment / secrets
+.env
+.env.*
+!.env.example
+**/secrets/
+
+# Seed script output (local record ids, regenerate via seed_all.py)
+test-data/seed_manifest.json
+test-data/__pycache__/
+test-data/seeders/__pycache__/
+
+# Playwright
+playwright-typescript/node_modules/
+playwright-typescript/test-results/
+playwright-typescript/playwright-report/
+playwright-typescript/.auth/
+playwright-typescript/blob-report/
+**/node_modules/
+
+# Selenium / Java / Maven
+selenium-java/target/
+*.class
+selenium-java/allure-results/
+selenium-java/allure-report/
+**/allure-results/
+**/allure-report/
+
+# AI agentic testing
+ai-agentic-testing/node_modules/
+ai-agentic-testing/__pycache__/
+ai-agentic-testing/.env
+
+# Python
+**/__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Docker / Odoo runtime data
+docker/filestore/
+docker/*.log
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Logs and screenshots from local runs
+**/logs/
+**/screenshots/*.png
+**/traces/
