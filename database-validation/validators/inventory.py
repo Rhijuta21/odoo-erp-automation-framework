@@ -6,14 +6,19 @@ class ValidationError(AssertionError):
 
 
 def validate_on_hand_quantity(db, product_code, location_complete_name_like, expected_quantity, tolerance=0.01):
+    # Sums across all quant rows at the location rather than taking the
+    # single latest one: Odoo can hold more than one quant row for the same
+    # product+location (e.g. a freshly inserted row whose quantity hasn't
+    # finished recomputing yet), and on-hand stock is their sum, not
+    # whichever row has the highest id.
     row = db.query_one(
         """
-        SELECT sq.quantity, sl.complete_name
+        SELECT COALESCE(SUM(sq.quantity), 0) AS quantity, sl.complete_name
         FROM stock_quant sq
         JOIN product_product pp ON pp.id = sq.product_id
         JOIN stock_location sl ON sl.id = sq.location_id
         WHERE pp.default_code = %s AND sl.complete_name LIKE %s
-        ORDER BY sq.id DESC LIMIT 1
+        GROUP BY sl.complete_name
         """,
         (product_code, f"%{location_complete_name_like}%"),
     )

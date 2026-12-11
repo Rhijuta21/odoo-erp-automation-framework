@@ -14,14 +14,18 @@ export async function validateOnHandQuantity(
 ) {
   // Exact match on complete_name -- a LIKE/substring match on "WH1/Stock"
   // also matches its own child "WH1/Stock/QA Shelf A", silently grabbing
-  // the wrong quant row.
+  // the wrong quant row. Sums across all quant rows at the location rather
+  // than taking the single latest one: Odoo can hold more than one quant
+  // row for the same product+location (e.g. a freshly inserted row whose
+  // quantity hasn't finished recomputing yet), and on-hand stock is their
+  // sum, not whichever row has the highest id.
   const row = await queryOne(
     client,
-    `SELECT sq.quantity, sl.complete_name FROM stock_quant sq
+    `SELECT COALESCE(SUM(sq.quantity), 0) AS quantity, sl.complete_name FROM stock_quant sq
      JOIN product_product pp ON pp.id = sq.product_id
      JOIN stock_location sl ON sl.id = sq.location_id
      WHERE pp.default_code = $1 AND sl.complete_name = $2
-     ORDER BY sq.id DESC LIMIT 1`,
+     GROUP BY sl.complete_name`,
     [productCode, exactLocationCompleteName]
   );
   if (!row) throw new Error(`no stock_quant found for product=${productCode} at location '${exactLocationCompleteName}'`);

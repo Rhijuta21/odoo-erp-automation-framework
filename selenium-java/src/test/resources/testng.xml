@@ -16,4 +16,9 @@
       <class name="com.odooqa.tests.procuretopay.ProcureToPayTest"/>
     </classes>
   </test>
+  <test name="InventoryManagement">
+    <classes>
+      <class name="com.odooqa.tests.inventory.InventoryManagementTest"/>
+    </classes>
+  </test>
 </suite>
