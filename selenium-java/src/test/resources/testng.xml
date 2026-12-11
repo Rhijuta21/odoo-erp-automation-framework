@@ -6,4 +6,9 @@
       <class name="com.odooqa.tests.smoke.LoginSmokeTest"/>
     </classes>
   </test>
+  <test name="LeadToCash">
+    <classes>
+      <class name="com.odooqa.tests.leadtocash.LeadToCashTest"/>
+    </classes>
+  </test>
 </suite>
