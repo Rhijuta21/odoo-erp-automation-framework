@@ -12,6 +12,23 @@ COMPANIES = [
 
 USERS = [
     {
+        # Dedicated end-to-end persona: scoped to QA Prime Inc from
+        # creation (never touches "My Company", so no company-crossover
+        # risk the way switching admin's default company has), with
+        # enough rights across apps to drive a full happy-path workflow
+        # test. Role-restricted personas below stay narrow on purpose --
+        # they're for permission-boundary scenarios, not the main flow.
+        "login": "qa.business.admin@example.test",
+        "name": "QA Business Admin",
+        "groups": [
+            "Sales / Administrator",
+            "Inventory/Administrator",
+            "Accounting / Administrator",
+            "Purchase / Administrator",
+        ],
+        "company": "QA Prime Inc",
+    },
+    {
         "login": "qa.sales.manager@example.test",
         "name": "QA Sales Manager",
         "groups": ["Sales / Administrator"],

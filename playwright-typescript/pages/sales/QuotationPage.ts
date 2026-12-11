@@ -1,4 +1,4 @@
-import { Locator, Page } from "@playwright/test";
+import { Locator, Page, expect } from "@playwright/test";
 import { BasePage } from "../common/BasePage";
 
 export class QuotationPage extends BasePage {
@@ -17,6 +17,10 @@ export class QuotationPage extends BasePage {
 
   async openNewQuotation() {
     await this.open("/odoo/sales/new");
+  }
+
+  async reopen(orderReference: string) {
+    await this.openRecordByName("sale.order", orderReference, "sales");
   }
 
   async selectCustomer(customerName: string) {
@@ -63,6 +67,10 @@ export class QuotationPage extends BasePage {
   }
 
   async getOrderReference(): Promise<string> {
-    return (await this.page.locator('.o_field_widget[name="name"] span, .breadcrumb-item.active').first().innerText()).trim();
+    const nameField = this.page.locator('.o_field_widget[name="name"] span').first();
+    // Sequence assignment after confirm has real variance under load; give
+    // this more room than the global expect timeout.
+    await expect(nameField).not.toHaveText("New", { timeout: 30_000 });
+    return (await nameField.innerText()).trim();
   }
 }

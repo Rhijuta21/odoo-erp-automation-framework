@@ -5,6 +5,7 @@ export const TestData = {
   defaultPassword: "QaTest@12345",
 
   users: {
+    businessAdmin: "qa.business.admin@example.test",
     salesManager: "qa.sales.manager@example.test",
     salesRep: "qa.sales.rep@example.test",
     inventoryManager: "qa.inventory.manager@example.test",

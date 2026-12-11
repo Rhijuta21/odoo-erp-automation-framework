@@ -6,12 +6,15 @@ import { validateFullChain } from "../../config/leadToCashDbValidator";
 const db = process.env.ODOO_DB ?? "odoo_qa";
 
 test.describe("Lead-to-Cash @e2e", () => {
-  // Uses the admin account rather than a role-scoped seeded user: this test
-  // proves the end-to-end business flow works, not access-control boundaries
-  // (those are covered separately by permission-scenario tests).
+  // Uses the dedicated QA Business Admin persona (scoped to QA Prime Inc
+  // from creation) rather than admin or a role-restricted seeded user:
+  // this test proves the end-to-end business flow works, not
+  // access-control boundaries (those are covered separately by
+  // permission-scenario tests), and avoids admin's default-company /
+  // chart-of-accounts crossover entirely.
   test.beforeEach(async ({ loginPage, homePage }) => {
     await loginPage.open(`/web/login?db=${db}`);
-    await loginPage.loginAs("admin", "admin_dev_pw");
+    await loginPage.loginAs(TestData.users.businessAdmin, TestData.defaultPassword);
     await homePage.waitUntilLoaded();
   });
 
@@ -42,10 +45,10 @@ test.describe("Lead-to-Cash @e2e", () => {
     await test.step("Validate delivery", async () => {
       await deliveryPage.openFromSmartButton(page);
       await deliveryPage.validate();
-      await deliveryPage.goToSourceDocument();
     });
 
     await test.step("Create and post invoice, register payment", async () => {
+      await quotationPage.reopen(orderReference);
       await quotationPage.createInvoice();
       await invoicePage.post();
       await invoicePage.registerPayment();

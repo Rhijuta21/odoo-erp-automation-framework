@@ -7,6 +7,7 @@ public final class TestData {
 
     public static final String DEFAULT_PASSWORD = "QaTest@12345";
 
+    public static final String BUSINESS_ADMIN = "qa.business.admin@example.test";
     public static final String SALES_MANAGER = "qa.sales.manager@example.test";
     public static final String SALES_REP = "qa.sales.rep@example.test";
     public static final String INVENTORY_MANAGER = "qa.inventory.manager@example.test";

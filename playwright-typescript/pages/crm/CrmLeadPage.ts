@@ -16,8 +16,11 @@ export class CrmLeadPage extends BasePage {
   async openLeads() {
     await this.open("/odoo/crm");
     await this.page.locator(".o_menu_sections a", { hasText: "Leads" }).first().click();
+    // "networkidle" is an anti-pattern here: Odoo keeps a persistent bus
+    // websocket open for notifications, so the network never truly goes
+    // idle and this would hang indefinitely. The list becoming visible is
+    // sufficient signal that the view has settled.
     await this.page.locator(".o_list_view, .o_list_renderer").first().waitFor({ state: "visible" });
-    await this.page.waitForLoadState("networkidle");
   }
 
   async createLead(title: string, customerName: string) {

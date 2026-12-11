@@ -5,6 +5,7 @@ import { CrmLeadPage } from "../pages/crm/CrmLeadPage";
 import { QuotationPage } from "../pages/sales/QuotationPage";
 import { DeliveryPage } from "../pages/inventory/DeliveryPage";
 import { InvoicePage } from "../pages/accounting/InvoicePage";
+import { PurchaseOrderPage } from "../pages/purchase/PurchaseOrderPage";
 
 type Pages = {
   loginPage: LoginPage;
@@ -13,6 +14,7 @@ type Pages = {
   quotationPage: QuotationPage;
   deliveryPage: DeliveryPage;
   invoicePage: InvoicePage;
+  purchaseOrderPage: PurchaseOrderPage;
 };
 
 export const test = base.extend<Pages>({
@@ -33,6 +35,9 @@ export const test = base.extend<Pages>({
   },
   invoicePage: async ({ page }, use) => {
     await use(new InvoicePage(page));
+  },
+  purchaseOrderPage: async ({ page }, use) => {
+    await use(new PurchaseOrderPage(page));
   },
 });
 

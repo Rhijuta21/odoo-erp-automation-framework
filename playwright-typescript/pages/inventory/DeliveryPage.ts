@@ -25,7 +25,4 @@ export class DeliveryPage extends BasePage {
     }
   }
 
-  async goToSourceDocument() {
-    await this.page.goBack();
-  }
 }

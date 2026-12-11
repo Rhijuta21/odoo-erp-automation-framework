@@ -7,16 +7,25 @@ a miss is logged as a warning rather than failing the whole run.
 from seed_config import USERS, DEFAULT_PASSWORD
 
 
+_GROUPS_CACHE = None
+
+
 def _find_group_id(client, label):
-    name_part = label.split("/")[-1].strip()
-    matches = client.search_read(
-        "res.groups", [("name", "=ilike", name_part)], fields=["id", "full_name"]
-    )
-    if not matches:
-        matches = client.search_read(
-            "res.groups", [("name", "ilike", name_part)], fields=["id", "full_name"]
-        )
-    return matches[0]["id"] if matches else None
+    # Matching on just the trailing "/ Administrator" segment is ambiguous
+    # -- many categories (Sales, Inventory, Accounting, Purchase, ...)
+    # share that same child name, so a partial match silently grabbed
+    # whichever one search_read happened to return first. Match the full
+    # "Category / Name" label instead, normalized to ignore spacing.
+    global _GROUPS_CACHE
+    if _GROUPS_CACHE is None:
+        _GROUPS_CACHE = client.search_read("res.groups", [], fields=["id", "full_name"])
+
+    target = label.replace(" ", "").lower()
+    for group in _GROUPS_CACHE:
+        full_name = group.get("full_name") or ""
+        if full_name.replace(" ", "").lower() == target:
+            return group["id"]
+    return None
 
 
 def seed(client, company_ids):
