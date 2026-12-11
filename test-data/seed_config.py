@@ -25,6 +25,7 @@ USERS = [
             "Inventory/Administrator",
             "Accounting / Administrator",
             "Purchase / Administrator",
+            "Products / Create",
         ],
         "company": "QA Prime Inc",
     },

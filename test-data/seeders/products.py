@@ -13,15 +13,25 @@ def _seed_categories(client):
     return category_ids
 
 
-def seed(client):
+def seed(client, company_ids):
     category_ids = _seed_categories(client)
 
-    # Costing method lives on product.category in modern Odoo; apply per
-    # product's requested costing method to its category.
+    # property_cost_method/property_valuation are company-dependent
+    # (ir.property) fields -- writing them without a company context
+    # stores the value against whichever company the session's current
+    # user happens to be on, not every company that needs it. Write once
+    # per company explicitly.
     for product in PRODUCTS:
         if product["category"] and product.get("costing_method"):
             cat_id = category_ids[product["category"]]
-            client.write("product.category", [cat_id], {"property_cost_method": product["costing_method"]})
+            for company_id in company_ids.values():
+                client.execute(
+                    "product.category",
+                    "write",
+                    [cat_id],
+                    {"property_cost_method": product["costing_method"], "property_valuation": "real_time"},
+                    context={"force_company": company_id, "allowed_company_ids": [company_id]},
+                )
 
     product_ids = {}
     for product in PRODUCTS:

@@ -27,7 +27,7 @@ def main():
     customer_ids, vendor_ids = partners.seed(client)
 
     print("Seeding product categories and products...")
-    product_ids = products.seed(client)
+    product_ids = products.seed(client, company_ids)
 
     print("Applying app settings...")
     settings.seed(client, company_ids)

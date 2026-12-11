@@ -6,6 +6,9 @@ import { QuotationPage } from "../pages/sales/QuotationPage";
 import { DeliveryPage } from "../pages/inventory/DeliveryPage";
 import { InvoicePage } from "../pages/accounting/InvoicePage";
 import { PurchaseOrderPage } from "../pages/purchase/PurchaseOrderPage";
+import { ProductPage } from "../pages/inventory/ProductPage";
+import { TransferPage } from "../pages/inventory/TransferPage";
+import { InventoryAdjustmentPage } from "../pages/inventory/InventoryAdjustmentPage";
 
 type Pages = {
   loginPage: LoginPage;
@@ -15,6 +18,9 @@ type Pages = {
   deliveryPage: DeliveryPage;
   invoicePage: InvoicePage;
   purchaseOrderPage: PurchaseOrderPage;
+  productPage: ProductPage;
+  transferPage: TransferPage;
+  inventoryAdjustmentPage: InventoryAdjustmentPage;
 };
 
 export const test = base.extend<Pages>({
@@ -38,6 +44,15 @@ export const test = base.extend<Pages>({
   },
   purchaseOrderPage: async ({ page }, use) => {
     await use(new PurchaseOrderPage(page));
+  },
+  productPage: async ({ page }, use) => {
+    await use(new ProductPage(page));
+  },
+  transferPage: async ({ page }, use) => {
+    await use(new TransferPage(page));
+  },
+  inventoryAdjustmentPage: async ({ page }, use) => {
+    await use(new InventoryAdjustmentPage(page));
   },
 });
 

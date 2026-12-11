@@ -20,6 +20,25 @@ def seed(client, company_ids, product_ids):
             continue
         stock_location_id = warehouses[0]["lot_stock_id"][0]
 
+        # Child storage location for Internal Transfer workflow scenarios.
+        # Requires group_stock_multi_locations (enabled by settings.seed(),
+        # which runs before this).
+        existing_shelf = client.search(
+            "stock.location",
+            [("name", "=", "QA Shelf A"), ("location_id", "=", stock_location_id)],
+        )
+        if not existing_shelf:
+            shelf_id = client.create(
+                "stock.location",
+                {
+                    "name": "QA Shelf A",
+                    "location_id": stock_location_id,
+                    "company_id": company_id,
+                    "usage": "internal",
+                },
+            )
+            print(f"  location: QA Shelf A @ {company_name} -> id {shelf_id}")
+
         for code in storable_product_codes:
             product_template_id = product_ids[code]
             variant_ids = client.search(
