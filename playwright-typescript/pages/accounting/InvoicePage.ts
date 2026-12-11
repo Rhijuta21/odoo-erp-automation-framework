@@ -5,21 +5,30 @@ export class InvoicePage extends BasePage {
   readonly postButton: Locator;
   readonly registerPaymentButton: Locator;
   readonly createPaymentButton: Locator;
+  readonly creditNoteButton: Locator;
+  readonly reverseButton: Locator;
 
   constructor(page: Page) {
     super(page);
     this.postButton = page.getByRole("button", { name: "Confirm" });
     this.registerPaymentButton = page.getByRole("button", { name: "Pay", exact: true });
     this.createPaymentButton = page.getByRole("button", { name: "Create Payment" });
+    this.creditNoteButton = page.getByRole("button", { name: "Credit Note" });
+    this.reverseButton = page.getByRole("button", { name: "Reverse", exact: true });
   }
 
   /** Vendor bills created via action_create_invoice land with Bill Date
    * empty (required field) -- posting silently fails validation and stays
-   * Draft unless it's filled first. Customer invoices auto-populate this,
-   * so the empty check makes this a no-op there. */
+   * Draft unless it's filled first. Customer invoices and credit notes
+   * (Reverse) auto-populate this, so the empty check makes this a no-op
+   * there. When already populated, Odoo renders the field as a plain
+   * read-only button (not an <input>) until clicked into -- checking
+   * .count() first avoids waiting on an <input> locator that will never
+   * appear and hanging the whole chain. */
   async fillBillDateIfRequired() {
     const dateInput = this.page.locator('.o_field_widget[name="invoice_date"] input');
-    const currentValue = await dateInput.inputValue().catch(() => "");
+    const hasInput = (await dateInput.count()) > 0;
+    const currentValue = hasInput ? await dateInput.inputValue().catch(() => "") : "not-empty";
     if (currentValue === "") {
       const today = new Date();
       const formatted = `${String(today.getMonth() + 1).padStart(2, "0")}/${String(today.getDate()).padStart(2, "0")}/${today.getFullYear()}`;
@@ -65,5 +74,28 @@ export class InvoicePage extends BasePage {
   async getPaymentState(): Promise<string> {
     const ribbon = this.page.getByText(/^(Not Paid|Paid|Partially Paid|In Payment|Reversed)$/);
     return (await ribbon.first().innerText()).trim();
+  }
+
+  /**
+   * Opens the Credit Note wizard on a posted invoice, picks the plain
+   * "Reverse" action (a pure refund, as opposed to "Reverse and Create
+   * Invoice"), and posts the resulting draft credit note. Navigates the
+   * page to the new credit note record -- callers should re-read state
+   * (name/state) only after this resolves.
+   */
+  async createCreditNote() {
+    await this.creditNoteButton.click();
+    await this.reverseButton.click();
+    // Reverse navigates to the newly created draft credit note record --
+    // without waiting for the wizard's modal backdrop to actually clear,
+    // the very next click (inside post()) can land on dead space behind
+    // it and hang indefinitely instead of erroring.
+    await this.page.locator(".modal, .o_dialog").waitFor({ state: "hidden", timeout: 15_000 }).catch(() => {});
+    await this.postButton.waitFor({ state: "visible", timeout: 15_000 });
+    await this.post();
+  }
+
+  async getReference(): Promise<string> {
+    return (await this.page.locator(".o_field_widget[name='name'] span").first().innerText()).trim();
   }
 }

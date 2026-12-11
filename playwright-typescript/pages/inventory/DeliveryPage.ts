@@ -4,11 +4,15 @@ import { BasePage } from "../common/BasePage";
 export class DeliveryPage extends BasePage {
   readonly validateButton: Locator;
   readonly applyButton: Locator;
+  readonly returnButton: Locator;
+  readonly returnAllButton: Locator;
 
   constructor(page: Page) {
     super(page);
     this.validateButton = page.getByRole("button", { name: "Validate" });
     this.applyButton = page.getByRole("button", { name: "Apply" });
+    this.returnButton = page.getByRole("button", { name: "Return", exact: true });
+    this.returnAllButton = page.getByRole("button", { name: "Return All" });
   }
 
   async openFromSmartButton(page: Page) {
@@ -34,4 +38,24 @@ export class DeliveryPage extends BasePage {
     }
   }
 
+  /**
+   * Opens the return wizard for a done delivery/receipt and pre-fills the
+   * full originally-moved quantity. The resulting draft picking still
+   * needs validate() called on it afterwards -- its "Return All" button
+   * sets demand but doesn't itself confirm anything.
+   */
+  async startReturn() {
+    await this.returnButton.click();
+    await this.returnAllButton.click();
+  }
+
+  /**
+   * stock.picking only shows its reference in the breadcrumb once
+   * validated, never as an editable H1 field. Mirrors
+   * TransferPage.getReference's placeholder-skip fix.
+   */
+  async getReference(): Promise<string> {
+    const crumb = this.page.locator(".o_breadcrumb .o_last_breadcrumb_item, .o_breadcrumb li:last-child").last();
+    return (await crumb.innerText()).trim();
+  }
 }
