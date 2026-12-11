@@ -21,4 +21,9 @@
       <class name="com.odooqa.tests.inventory.InventoryManagementTest"/>
     </classes>
   </test>
+  <test name="ReturnToRefund">
+    <classes>
+      <class name="com.odooqa.tests.returntorefund.ReturnToRefundTest"/>
+    </classes>
+  </test>
 </suite>

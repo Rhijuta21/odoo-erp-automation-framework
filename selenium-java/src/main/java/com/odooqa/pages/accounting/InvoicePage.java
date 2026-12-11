@@ -16,6 +16,9 @@ public class InvoicePage extends BasePage {
             List.of("Not Paid", "Paid", "Partially Paid", "In Payment", "Reversed");
     private static final By INVOICE_DATE_INPUT = By.cssSelector(".o_field_widget[name='invoice_date'] input");
     private static final By CONFIRM_BUTTON = By.xpath("//button[normalize-space(.)='Confirm']");
+    private static final By CREDIT_NOTE_BUTTON = By.xpath("//button[normalize-space(.)='Credit Note']");
+    private static final By REVERSE_BUTTON = By.xpath("//button[normalize-space(.)='Reverse']");
+    private static final By MODAL = By.cssSelector(".modal, .o_dialog");
 
     public InvoicePage(WebDriver driver) {
         super(driver);
@@ -23,9 +26,17 @@ public class InvoicePage extends BasePage {
 
     /** Vendor bills created via action_create_invoice land with Bill Date
      * empty (required field) -- posting silently fails validation and stays
-     * Draft unless it's filled first. Customer invoices auto-populate this,
-     * so the empty check makes this a no-op there. */
+     * Draft unless it's filled first. Customer invoices and credit notes
+     * (Reverse) auto-populate this, so the empty check makes this a no-op
+     * there. When already populated, Odoo renders the field as a plain
+     * read-only button (not an &lt;input&gt;) until clicked into -- checking
+     * for the input's presence first avoids waiting forever on an
+     * &lt;input&gt; that will never appear. */
     public void fillBillDateIfRequired() {
+        List<WebElement> matches = driver.findElements(INVOICE_DATE_INPUT);
+        if (matches.isEmpty()) {
+            return;
+        }
         WebElement dateInput = waitVisible(INVOICE_DATE_INPUT);
         if (dateInput.getAttribute("value").isEmpty()) {
             String formatted = LocalDate.now().format(DateTimeFormatter.ofPattern("MM/dd/yyyy"));
@@ -89,6 +100,45 @@ public class InvoicePage extends BasePage {
                     if (el.isDisplayed()) {
                         return state;
                     }
+                }
+            }
+            return null;
+        });
+    }
+
+    /**
+     * Opens the Credit Note wizard on a posted invoice, picks the plain
+     * "Reverse" action (a pure refund, as opposed to "Reverse and Create
+     * Invoice"), and posts the resulting draft credit note.
+     */
+    public void createCreditNote() {
+        jsClick(waitClickable(CREDIT_NOTE_BUTTON));
+        jsClick(waitClickable(REVERSE_BUTTON));
+        // Reverse navigates to the newly created draft credit note record
+        // -- without waiting for the wizard's modal backdrop to actually
+        // clear, the very next click (inside post()) can land on dead
+        // space behind it.
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(15)).until(d -> {
+                for (WebElement el : d.findElements(MODAL)) {
+                    if (el.isDisplayed()) {
+                        return false;
+                    }
+                }
+                return true;
+            });
+        } catch (Exception ignored) {
+        }
+        waitClickable(CONFIRM_BUTTON);
+        post();
+    }
+
+    public String getReference() {
+        By nameField = By.cssSelector(".o_field_widget[name='name'] span");
+        return new WebDriverWait(driver, Duration.ofSeconds(15)).until(d -> {
+            for (WebElement el : d.findElements(nameField)) {
+                if (el.isDisplayed() && !el.getText().trim().isEmpty()) {
+                    return el.getText().trim();
                 }
             }
             return null;
