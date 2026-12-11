@@ -27,13 +27,13 @@ public class LeadToCashTest extends BaseTest {
     public void leadToCashFullChain() throws Exception {
         LoginPage loginPage = new LoginPage(driver);
         loginPage.open(Config.baseUrl() + "/web/login?db=" + Config.database());
-        HomePage homePage = loginPage.loginAs("admin", "admin_dev_pw");
-        Assert.assertTrue(homePage.isLoaded(), "Expected Odoo main navbar after admin login");
+        HomePage homePage = loginPage.loginAs(TestData.BUSINESS_ADMIN, TestData.DEFAULT_PASSWORD);
+        Assert.assertTrue(homePage.isLoaded(), "Expected Odoo main navbar after login");
 
         createLeadAndConvert();
         String orderReference = createQuotationAndConfirm();
         validateDelivery();
-        payInvoice();
+        payInvoice(orderReference);
         validateDatabaseConsistency(orderReference);
     }
 
@@ -62,12 +62,12 @@ public class LeadToCashTest extends BaseTest {
         quotationPage.openDeliverySmartButton();
         DeliveryPage deliveryPage = new DeliveryPage(driver);
         deliveryPage.validate();
-        deliveryPage.goToSourceDocument();
     }
 
     @Step("Create and post invoice, register payment")
-    private void payInvoice() {
+    private void payInvoice(String orderReference) {
         QuotationPage quotationPage = new QuotationPage(driver);
+        quotationPage.reopen(orderReference);
         quotationPage.createInvoice();
         InvoicePage invoicePage = new InvoicePage(driver);
         invoicePage.post();

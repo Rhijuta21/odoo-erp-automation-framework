@@ -56,6 +56,7 @@ public final class DriverFactory {
         }
 
         driver.manage().timeouts().implicitlyWait(Duration.ZERO);
+        driver.manage().timeouts().scriptTimeout(Duration.ofSeconds(20));
         driver.manage().window().maximize();
         return driver;
     }

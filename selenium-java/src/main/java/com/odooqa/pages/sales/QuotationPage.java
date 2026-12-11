@@ -4,8 +4,9 @@ import com.odooqa.pages.common.BasePage;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
-import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
+import java.time.Duration;
 import java.util.List;
 
 public class QuotationPage extends BasePage {
@@ -17,6 +18,10 @@ public class QuotationPage extends BasePage {
 
     public void openNewQuotation() {
         open("/odoo/sales/new");
+    }
+
+    public void reopen(String orderReference) {
+        openRecordByName("sale.order", orderReference, "sales");
     }
 
     public void selectCustomer(String customerName) {
@@ -70,8 +75,16 @@ public class QuotationPage extends BasePage {
     }
 
     public String getOrderReference() {
-        WebElement nameField = wait.until(ExpectedConditions.visibilityOfElementLocated(
-                By.cssSelector(".o_field_widget[name='name'] span")));
-        return nameField.getText().trim();
+        By nameField = By.cssSelector(".o_field_widget[name='name'] span");
+        // Sequence assignment after confirm has real variance under load;
+        // give this more room than the default wait.
+        return new WebDriverWait(driver, Duration.ofSeconds(30)).until(d -> {
+            for (WebElement el : d.findElements(nameField)) {
+                if (el.isDisplayed() && !"New".equals(el.getText())) {
+                    return el.getText().trim();
+                }
+            }
+            return null;
+        });
     }
 }

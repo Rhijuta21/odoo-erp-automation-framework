@@ -94,4 +94,29 @@ public abstract class BasePage {
         input.sendKeys(text);
         clickDropdownItemContaining(text);
     }
+
+    /**
+     * Breadcrumb "back" navigation is inconsistent across Odoo record types
+     * and can restore stale cached state either way. Look the record's id
+     * up via an authenticated in-page fetch (same session, no extra auth)
+     * and navigate straight to its form -- deterministic regardless of
+     * breadcrumb structure. Mirrors playwright-typescript's
+     * BasePage.openRecordByName.
+     */
+    protected void openRecordByName(String model, String name, String urlSlug) {
+        String script =
+                "var model = arguments[0];" +
+                "var name = arguments[1];" +
+                "var callback = arguments[2];" +
+                "fetch('/web/dataset/call_kw', {" +
+                "  method: 'POST'," +
+                "  headers: {'Content-Type': 'application/json'}," +
+                "  body: JSON.stringify({jsonrpc:'2.0', method:'call', params:{model: model, method:'search_read', " +
+                "    args:[[['name','=',name]],['id']], kwargs:{}}})" +
+                "}).then(function(r){ return r.json(); })" +
+                "  .then(function(body){ callback(body.result[0].id); });";
+        Object idObj = ((JavascriptExecutor) driver).executeAsyncScript(script, model, name);
+        long id = ((Number) idObj).longValue();
+        open("/odoo/" + urlSlug + "/" + id);
+    }
 }

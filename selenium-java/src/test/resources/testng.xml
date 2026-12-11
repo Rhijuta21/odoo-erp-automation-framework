@@ -11,4 +11,9 @@
       <class name="com.odooqa.tests.leadtocash.LeadToCashTest"/>
     </classes>
   </test>
+  <test name="ProcureToPay">
+    <classes>
+      <class name="com.odooqa.tests.procuretopay.ProcureToPayTest"/>
+    </classes>
+  </test>
 </suite>

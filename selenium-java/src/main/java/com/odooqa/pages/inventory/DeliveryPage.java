@@ -34,7 +34,4 @@ public class DeliveryPage extends BasePage {
         }
     }
 
-    public void goToSourceDocument() {
-        driver.navigate().back();
-    }
 }
