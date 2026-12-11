@@ -1,5 +1,7 @@
 import { test, expect } from "../../fixtures/pageFixtures";
 import { TestData } from "../../config/testData";
+import { createDbClient } from "../../config/dbClient";
+import { validateFullChain } from "../../config/leadToCashDbValidator";
 
 const db = process.env.ODOO_DB ?? "odoo_qa";
 
@@ -26,6 +28,7 @@ test.describe("Lead-to-Cash @e2e", () => {
       await crmLeadPage.convertToOpportunity();
     });
 
+    let orderReference = "";
     await test.step("Create quotation, add product, confirm order", async () => {
       await quotationPage.openNewQuotation();
       await quotationPage.selectCustomer(TestData.customers.customerOne);
@@ -33,6 +36,7 @@ test.describe("Lead-to-Cash @e2e", () => {
       await quotationPage.save();
       await quotationPage.confirmOrder();
       await expect(page.locator('.o_field_widget[name="state"]')).toBeVisible();
+      orderReference = await quotationPage.getOrderReference();
     });
 
     await test.step("Validate delivery", async () => {
@@ -48,6 +52,21 @@ test.describe("Lead-to-Cash @e2e", () => {
 
       const paymentState = await invoicePage.getPaymentState();
       expect(paymentState.toLowerCase()).toContain("paid");
+    });
+
+    await test.step("Validate database consistency (sale/stock/accounting)", async () => {
+      const client = createDbClient();
+      await client.connect();
+      try {
+        const report = await validateFullChain(client, orderReference);
+        expect(report.saleOrder.state).toBe("sale");
+        expect(report.stockPicking.state).toBe("done");
+        expect(report.accountMove.state).toBe("posted");
+        expect(["paid", "in_payment"]).toContain(report.accountMove.payment_state);
+        expect(["paid", "reconciled"]).toContain(report.accountPayment.state);
+      } finally {
+        await client.end();
+      }
     });
   });
 });

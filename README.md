@@ -96,9 +96,22 @@ cp .env.example .env
 npm install
 npx playwright install chromium firefox webkit
 npx playwright test tests/smoke
+npx playwright test tests/leadtocash --project=chromium
 npm run report         # HTML report
 npm run allure:generate && npm run allure:open   # Allure report
 ```
+
+### 6. Run standalone database consistency checks
+
+```bash
+cd database-validation
+pip install -r requirements.txt
+cp .env.example .env
+python validate_lead_to_cash.py      # validates the most recently confirmed order
+```
+
+> Postgres is published on host port **5433** (not 5432) — a native
+> Postgres install commonly already owns 5432 on Windows dev machines.
 
 ## Status
 
