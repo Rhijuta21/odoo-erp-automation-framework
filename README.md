@@ -101,7 +101,16 @@ npm run report         # HTML report
 npm run allure:generate && npm run allure:open   # Allure report
 ```
 
-### 6. Run standalone database consistency checks
+### 6. Run API-level tests (JSON-RPC, no browser)
+
+```bash
+cd api-tests
+cp .env.example .env
+npm install
+npx playwright test
+```
+
+### 7. Run standalone database consistency checks
 
 ```bash
 cd database-validation

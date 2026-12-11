@@ -10,12 +10,11 @@ test-data/__pycache__/
 test-data/seeders/__pycache__/
 
 # Playwright
-playwright-typescript/node_modules/
-playwright-typescript/test-results/
-playwright-typescript/playwright-report/
 playwright-typescript/.auth/
-playwright-typescript/blob-report/
 **/node_modules/
+**/test-results/
+**/playwright-report/
+**/blob-report/
 
 # Selenium / Java / Maven
 selenium-java/target/

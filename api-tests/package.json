@@ -1,0 +1,19 @@
+{
+  "name": "odoo-erp-api-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API-level (JSON-RPC) test suite for Odoo 20 business workflows, independent of UI automation",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.11.10",
+    "dotenv": "^18.0.10",
+    "typescript": "^7.0.2"
+  }
+}
