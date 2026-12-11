@@ -6,8 +6,8 @@ framework, so a seed change only has to happen once.
 """
 
 COMPANIES = [
-    {"name": "QA Prime Inc", "code": "QA1"},
-    {"name": "QA Secondary Ltd", "code": "QA2"},
+    {"name": "QA Prime Inc", "code": "QA1", "warehouse_code": "WH1"},
+    {"name": "QA Secondary Ltd", "code": "QA2", "warehouse_code": "WH2"},
 ]
 
 USERS = [

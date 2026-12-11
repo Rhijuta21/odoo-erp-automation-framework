@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 
 from odoo_client import OdooClient
-from seeders import companies, users, partners, products, settings
+from seeders import companies, users, partners, products, settings, inventory
 
 
 def main():
@@ -30,7 +30,10 @@ def main():
     product_ids = products.seed(client)
 
     print("Applying app settings...")
-    settings.seed(client)
+    settings.seed(client, company_ids)
+
+    print("Seeding opening stock quantities...")
+    inventory.seed(client, company_ids, product_ids)
 
     manifest = {
         "companies": company_ids,
