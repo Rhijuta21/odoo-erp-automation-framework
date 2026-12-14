@@ -1,0 +1,67 @@
+name: Playwright E2E Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  ODOO_URL: http://localhost:8069
+  ODOO_DB: odoo_qa
+  ODOO_USERNAME: admin
+  ODOO_PASSWORD: admin_dev_pw
+  PG_HOST: localhost
+  PG_PORT: "5433"
+  PG_DB: odoo_qa
+  PG_USER: odoo
+  PG_PASSWORD: odoo_dev_pw
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Bootstrap and seed Odoo
+        run: bash scripts/ci/bootstrap-odoo.sh
+
+      - name: Install Playwright suite
+        working-directory: playwright-typescript
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests (chromium)
+        working-directory: playwright-typescript
+        run: npx playwright test --project=chromium
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-typescript/playwright-report/
+          retention-days: 14
+
+      - name: Upload traces/screenshots on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: playwright-typescript/test-results/
+          retention-days: 14
+
+      - name: Dump Odoo logs on failure
+        if: failure()
+        run: docker logs odoo20-app --tail 300

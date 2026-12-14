@@ -1,0 +1,60 @@
+name: API Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  ODOO_URL: http://localhost:8069
+  ODOO_BASE_URL: http://localhost:8069
+  ODOO_DB: odoo_qa
+  ODOO_USERNAME: admin
+  ODOO_PASSWORD: admin_dev_pw
+  PG_HOST: localhost
+  PG_PORT: "5433"
+  PG_DB: odoo_qa
+  PG_USER: odoo
+  PG_PASSWORD: odoo_dev_pw
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Bootstrap and seed Odoo
+        run: bash scripts/ci/bootstrap-odoo.sh
+
+      - name: Install API test suite
+        working-directory: api-tests
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: Run API tests
+        working-directory: api-tests
+        run: npx playwright test
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-tests-report
+          path: api-tests/playwright-report/
+          retention-days: 14
+
+      - name: Dump Odoo logs on failure
+        if: failure()
+        run: docker logs odoo20-app --tail 300

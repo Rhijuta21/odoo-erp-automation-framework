@@ -1,0 +1,4 @@
+# Shell scripts must always check out with LF line endings regardless of
+# the host OS's core.autocrlf setting -- a CRLF-terminated shebang line
+# breaks the interpreter lookup on Linux (where CI actually runs them).
+*.sh text eol=lf

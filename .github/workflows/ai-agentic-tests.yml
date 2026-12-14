@@ -1,0 +1,62 @@
+name: AI Agentic Tests
+
+# Unlike the other suites, this one calls the real Claude API on every
+# step of every test -- real cost, real latency, and (being an LLM
+# deciding its own path through the UI) inherently less deterministic
+# than a scripted suite. Keep it off the push/PR critical path and run
+# it on a schedule plus on-demand instead.
+on:
+  schedule:
+    - cron: "0 6 * * 1" # weekly, Monday 06:00 UTC
+  workflow_dispatch:
+
+env:
+  ODOO_URL: http://localhost:8069
+  ODOO_DB: odoo_qa
+  ODOO_USERNAME: admin
+  ODOO_PASSWORD: admin_dev_pw
+  PG_HOST: localhost
+  PG_PORT: "5433"
+  PG_DB: odoo_qa
+  PG_USER: odoo
+  PG_PASSWORD: odoo_dev_pw
+  ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+
+jobs:
+  agentic-tests:
+    runs-on: ubuntu-latest
+    # No key configured in this repo's secrets yet -- skip cleanly
+    # instead of failing the run every week until one is added.
+    if: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Bootstrap and seed Odoo
+        run: bash scripts/ci/bootstrap-odoo.sh
+
+      - name: Install AI agentic testing suite
+        working-directory: ai-agentic-testing
+        run: |
+          npm install
+          npx playwright install --with-deps chromium
+
+      - name: Run agentic tests
+        working-directory: ai-agentic-testing
+        run: npx playwright test
+
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-agentic-report
+          path: ai-agentic-testing/playwright-report/
+          retention-days: 14

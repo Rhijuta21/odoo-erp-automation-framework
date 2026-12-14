@@ -1,0 +1,68 @@
+name: Selenium Java E2E Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  ODOO_URL: http://localhost:8069
+  ODOO_DB: odoo_qa
+  ODOO_USERNAME: admin
+  ODOO_PASSWORD: admin_dev_pw
+  PG_HOST: localhost
+  PG_PORT: "5433"
+  PG_DB: odoo_qa
+  PG_USER: odoo
+  PG_PASSWORD: odoo_dev_pw
+  BROWSER: chrome
+  HEADLESS: "true"
+
+jobs:
+  selenium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Install Chrome
+        uses: browser-actions/setup-chrome@v1
+
+      - name: Bootstrap and seed Odoo
+        run: bash scripts/ci/bootstrap-odoo.sh
+
+      - name: Run Selenium suite
+        working-directory: selenium-java
+        run: mvn -B -DsuiteXmlFile=src/test/resources/testng.xml test
+
+      - name: Upload Allure results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-allure-results
+          path: selenium-java/allure-results/
+          retention-days: 14
+
+      - name: Upload Surefire reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-surefire-reports
+          path: selenium-java/target/surefire-reports/
+          retention-days: 14
+
+      - name: Dump Odoo logs on failure
+        if: failure()
+        run: docker logs odoo20-app --tail 300

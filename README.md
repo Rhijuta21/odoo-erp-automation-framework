@@ -57,11 +57,27 @@ docker compose up -d
 Odoo will be available at http://localhost:8069 (create the test database
 `odoo_qa` on first run).
 
-### 2. Install required Odoo apps (one-time, after creating the database)
+### 2. Create the database and install required Odoo apps (one-time)
 
 ```bash
-docker exec odoo20-app odoo module install -d odoo_qa crm sale_management purchase stock account
+docker exec odoo20-app odoo -d odoo_qa \
+  -i sale_management,purchase,crm,stock_account,contacts \
+  --without-demo=all --stop-after-init
+
+# A CLI-initialized database's "admin" login password is not the same as
+# admin_passwd (the master/database-management password in odoo.conf) --
+# the seed scripts authenticate as the login user "admin" over XML-RPC,
+# so set it explicitly to match test-data/.env's ODOO_PASSWORD:
+docker exec -i odoo20-app odoo shell -d odoo_qa --no-http <<'PYEOF'
+user = env['res.users'].search([('login', '=', 'admin')], limit=1)
+user.write({'password': 'admin_dev_pw'})
+env.cr.commit()
+PYEOF
 ```
+
+> `scripts/ci/bootstrap-odoo.sh` runs this exact sequence (plus seeding)
+> end-to-end — use it directly instead of these two steps if you'd
+> rather not copy-paste.
 
 ### 3. Seed Test Data
 
@@ -121,6 +137,37 @@ python validate_lead_to_cash.py      # validates the most recently confirmed ord
 
 > Postgres is published on host port **5433** (not 5432) — a native
 > Postgres install commonly already owns 5432 on Windows dev machines.
+
+### 8. Run the AI agentic suite (Claude-backed)
+
+```bash
+cd ai-agentic-testing
+cp .env.example .env   # fill in ANTHROPIC_API_KEY
+npm install
+npx playwright install chromium
+npm test
+```
+
+## CI/CD
+
+Every suite runs in GitHub Actions against a freshly seeded Odoo instance
+started from `docker/docker-compose.yml` — no suite ever runs against
+whatever state a previous CI run left behind.
+
+| Workflow | Trigger | What it runs |
+|---|---|---|
+| `playwright-tests.yml` | push/PR to `main`, manual | Playwright suite (chromium) |
+| `selenium-tests.yml` | push/PR to `main`, manual | Selenium Java suite (all 7 TestNG test groups) |
+| `api-tests.yml` | push/PR to `main`, manual | JSON-RPC API suite |
+| `ai-agentic-tests.yml` | weekly schedule, manual | Claude-backed agentic suite (skipped if `ANTHROPIC_API_KEY` isn't configured as a repo secret) |
+
+All four share one bootstrap script, [`scripts/ci/bootstrap-odoo.sh`](scripts/ci/bootstrap-odoo.sh):
+start the containers, initialize the database with the required modules,
+reset the `admin` user's password to match what the seed scripts expect
+(a CLI-initialized database's login password isn't the master password
+in `odoo.conf`), then run `test-data/seed_all.py`. Each workflow run gets
+its own disposable database — it's the exact same bootstrap this README's
+local setup walks through, just scripted end-to-end.
 
 ## Status
 
