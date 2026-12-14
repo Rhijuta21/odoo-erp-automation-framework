@@ -1,0 +1,20 @@
+{
+  "name": "odoo-erp-ai-agentic-testing",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Claude-backed agentic UI testing for Odoo 20 -- the agent decides the click/type path from a natural-language goal; deterministic DB validators (reused from database-validation/) confirm the outcome.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.12",
+    "@types/pg": "^8.11.10",
+    "dotenv": "^18.0.10",
+    "typescript": "^7.0.2"
+  }
+}
