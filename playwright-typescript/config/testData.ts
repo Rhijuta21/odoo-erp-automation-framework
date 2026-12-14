@@ -12,6 +12,7 @@ export const TestData = {
     accountant: "qa.accountant@example.test",
     approvalManager: "qa.approver@example.test",
     company2User: "qa.company2.user@example.test",
+    purchaseRequester: "qa.purchase.requester@example.test",
   },
 
   customers: {

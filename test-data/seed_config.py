@@ -65,7 +65,22 @@ USERS = [
         "groups": ["Sales / User: All Documents"],
         "company": "QA Secondary Ltd",
     },
+    {
+        # Deliberately NOT Purchase/Administrator: this persona exists to
+        # prove the double-validation approval gate actually blocks
+        # self-approval above PO_DOUBLE_VALIDATION_AMOUNT, which an
+        # Administrator-level user could bypass.
+        "login": "qa.purchase.requester@example.test",
+        "name": "QA Purchase Requester",
+        "groups": ["Purchase / User"],
+        "company": "QA Prime Inc",
+    },
 ]
+
+# Purchase orders at or above this amount require a second approval
+# (po_double_validation='two_step' on the company) before they leave
+# "to approve" and become a real confirmed purchase order.
+PO_DOUBLE_VALIDATION_AMOUNT = 500.0
 
 CUSTOMERS = [
     {"name": "QA Customer One", "email": "qa.customer.one@example.test", "is_company": True},

@@ -52,6 +52,27 @@ export class PurchaseOrderPage extends BasePage {
     await this.confirmOrderButton.click();
   }
 
+  /** Only reachable once the order is in the "To Approve" state (a
+   * company with po_double_validation='two_step' routes orders above the
+   * threshold here instead of straight to "purchase" on Confirm Order) --
+   * and only by a user with enough Purchase rights to self-approve. */
+  async approveOrder() {
+    await this.page.getByRole("button", { name: "Approve Order" }).click();
+  }
+
+  /**
+   * The statusbar stepper's "current" class/aria-current can still point
+   * at the previous step for a moment after a state-changing click
+   * resolves (the model update and the stepper's re-render aren't the
+   * same tick) -- poll for the expected label rather than reading the
+   * stepper once, which can catch it mid-transition.
+   */
+  async waitForState(expectedLabel: string) {
+    await expect(this.page.locator(".o_arrow_button_current").first()).toHaveText(expectedLabel, {
+      timeout: 15_000,
+    });
+  }
+
   async openReceiptSmartButton() {
     await this.page.getByRole("button", { name: /Receipt/ }).first().click();
     await expect(this.page.getByRole("button", { name: "Validate", exact: true })).toBeVisible();
