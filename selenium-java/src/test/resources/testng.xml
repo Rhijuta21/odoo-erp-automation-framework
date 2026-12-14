@@ -26,4 +26,9 @@
       <class name="com.odooqa.tests.returntorefund.ReturnToRefundTest"/>
     </classes>
   </test>
+  <test name="MultiCompany">
+    <classes>
+      <class name="com.odooqa.tests.multicompany.MultiCompanyTest"/>
+    </classes>
+  </test>
 </suite>

@@ -31,6 +31,15 @@ public final class DriverFactory {
         }
     }
 
+    /** A second, independently owned driver for tests that need two
+     * concurrent sessions on the same thread (e.g. two logged-in personas
+     * at once) -- callers are responsible for quitting it themselves,
+     * since it's deliberately outside the per-thread ThreadLocal that
+     * getDriver()/quitDriver() manage. */
+    public static WebDriver createIndependentDriver() {
+        return createDriver();
+    }
+
     private static WebDriver createDriver() {
         WebDriver driver;
         String browser = Config.browser().toLowerCase();
