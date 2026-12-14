@@ -49,11 +49,18 @@ export class InventoryAdjustmentPage extends BasePage {
             ["product_id", "=", productId],
             ["location_id", "=", locationId],
           ],
-          ["id"],
+          ["id", "quantity"],
         ]);
 
         if (quants.length > 0) {
-          await callKw("stock.quant", "write", [[quants[0].id], { inventory_quantity: newQuantity }]);
+          // Odoo can hold more than one quant row for the same
+          // product+location (e.g. split by lot/package) -- on-hand is
+          // their sum, so writing the target count onto just the first
+          // row while ignoring the others' quantity silently applies the
+          // wrong delta. Adjust only the first row, but by however much
+          // makes the SUM converge on newQuantity.
+          const sumOfOthers = quants.slice(1).reduce((total: number, q: any) => total + q.quantity, 0);
+          await callKw("stock.quant", "write", [[quants[0].id], { inventory_quantity: newQuantity - sumOfOthers }]);
           await callKw("stock.quant", "action_apply_inventory", [[quants[0].id]]);
         } else {
           const newQuantId = await callKw("stock.quant", "create", [

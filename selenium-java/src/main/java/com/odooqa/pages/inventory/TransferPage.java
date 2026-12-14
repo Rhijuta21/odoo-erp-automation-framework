@@ -2,6 +2,7 @@ package com.odooqa.pages.inventory;
 
 import com.odooqa.pages.common.BasePage;
 import org.openqa.selenium.By;
+import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
@@ -9,53 +10,57 @@ import java.time.Duration;
 import java.util.List;
 
 public class TransferPage extends BasePage {
-    private static final By NEW_BUTTON = By.xpath("//button[normalize-space(.)='New']");
     private static final By DESTINATION_LOCATION_INPUT = By.cssSelector(".o_field_widget[name='location_dest_id'] input");
     private static final By LAST_BREADCRUMB = By.cssSelector(".o_breadcrumb .o_last_breadcrumb_item, .o_breadcrumb li:last-child");
+
+    private String pendingOperationTypeCardTitle;
 
     public TransferPage(WebDriver driver) {
         super(driver);
     }
 
+    /** Only confirms the operation type's kanban card exists -- the actual
+     * navigation happens in createNew(), which needs the card title to
+     * resolve the operation type id. */
     public void openOperationType(String cardTitle) {
         open("/odoo/inventory");
-        WebElement card = wait.until(d -> {
-            List<WebElement> cards = d.findElements(By.xpath(
-                    "//article[contains(@class,'o_kanban_record')][contains(., '" + cardTitle + "')]"));
-            return cards.isEmpty() ? null : cards.get(0);
-        });
-        WebElement openButton = card.findElement(By.xpath(".//button[normalize-space(.)='Open']"));
-        jsClick(openButton);
-        // Without waiting for this navigation to actually land, a caller's
-        // immediate createNew() can race the overview-to-list transition --
-        // observed creating two separate draft pickings for one logical
-        // "New" click (one from a stale leftover click target, one from the
-        // real New button once the list finished loading). Confirm the URL
-        // has actually left the overview page before returning.
-        wait.until(d -> !d.getCurrentUrl().endsWith("/odoo/inventory"));
-        settle();
-    }
-
-    public void createNew() {
-        jsClick(waitClickable(NEW_BUTTON));
-        wait.until(d -> d.getCurrentUrl().endsWith("/new"));
-        settle();
+        wait.until(d -> !d.findElements(By.xpath(
+                "//article[contains(@class,'o_kanban_record')][contains(., '" + cardTitle + "')]")).isEmpty());
+        pendingOperationTypeCardTitle = cardTitle;
     }
 
     /**
-     * A fixed pause (not a condition wait) after each operation-type
-     * navigation/creation step. Without it, the very next click can race
-     * Owl's in-flight re-render and land twice -- observed creating two
-     * separate draft pickings for what should have been a single "New"
-     * click, even after the click target itself was confirmed clickable
-     * and the URL had already updated.
+     * Clicking the kanban card's action button and then a separate "New"
+     * button raced Owl's re-render between the two clicks and
+     * occasionally created two separate draft pickings for one logical
+     * "New" click (confirmed via direct DB inspection: two near-identical
+     * draft stock.picking rows created milliseconds apart), even with a
+     * settle pause between the clicks. Creating the record directly via
+     * an authenticated in-page fetch -- the same technique already used
+     * elsewhere in this codebase when no stable UI button exists --
+     * removes the race entirely by making creation a single atomic call.
      */
-    private void settle() {
-        try {
-            Thread.sleep(1500);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-        }
+    public void createNew() {
+        String script =
+                "var cardTitle = arguments[0];" +
+                "var callback = arguments[1];" +
+                "function callKw(model, method, args) {" +
+                "  return fetch('/web/dataset/call_kw', {" +
+                "    method: 'POST'," +
+                "    headers: {'Content-Type': 'application/json'}," +
+                "    body: JSON.stringify({jsonrpc:'2.0', method:'call', params:{model: model, method: method, args: args, kwargs: {}}})" +
+                "  }).then(function(r){ return r.json(); }).then(function(body){ return body.result; });" +
+                "}" +
+                "callKw('stock.picking.type', 'search_read', [[['name','like', cardTitle]], ['id']])" +
+                "  .then(function(types){ return callKw('stock.picking', 'create', [[{picking_type_id: types[0].id}]]); })" +
+                "  .then(function(ids){ callback(ids[0]); });";
+        Object idObj = ((JavascriptExecutor) driver).executeAsyncScript(script, pendingOperationTypeCardTitle);
+        long id = ((Number) idObj).longValue();
+        // "/odoo/inventory/<id>" resolves to the Inventory app's default
+        // model (not stock.picking) and lands on the wrong record --
+        // the explicit-model form "/odoo/<model>/<id>" is what actually
+        // opens this picking's form view directly.
+        open("/odoo/stock.picking/" + id);
     }
 
     /**

@@ -31,4 +31,9 @@
       <class name="com.odooqa.tests.multicompany.MultiCompanyTest"/>
     </classes>
   </test>
+  <test name="ApprovalWorkflow">
+    <classes>
+      <class name="com.odooqa.tests.approvalworkflow.ApprovalWorkflowTest"/>
+    </classes>
+  </test>
 </suite>

@@ -13,6 +13,7 @@ public class DeliveryPage extends BasePage {
     private static final By VALIDATE_BUTTON = By.xpath("//button[normalize-space(.)='Validate']");
     private static final By MORE_HORIZ_BUTTON = By.xpath("//button[contains(@aria-label,'more_horiz') or contains(., 'more_horiz')]");
     private static final By APPLY_BUTTON = By.xpath("//button[normalize-space(.)='Apply']");
+    private static final By MARK_AS_TODO_BUTTON = By.xpath("//button[normalize-space(.)='Mark as To Do']");
     private static final By RETURN_BUTTON = By.xpath("//button[normalize-space(.)='Return']");
     private static final By RETURN_ALL_BUTTON = By.xpath("//button[normalize-space(.)='Return All']");
     private static final By LAST_BREADCRUMB = By.cssSelector(".o_breadcrumb .o_last_breadcrumb_item, .o_breadcrumb li:last-child");
@@ -22,6 +23,17 @@ public class DeliveryPage extends BasePage {
     }
 
     public void validate() {
+        // A picking created directly (not via a confirmed sale/purchase
+        // order) starts in Draft, where Validate is visible but inert --
+        // it needs "Mark as To Do" first to move to Ready before Validate
+        // actually does anything.
+        try {
+            WebElement markAsToDo = driver.findElement(MARK_AS_TODO_BUTTON);
+            if (markAsToDo.isDisplayed()) {
+                jsClick(markAsToDo);
+            }
+        } catch (Exception ignored) {
+        }
         try {
             if (!driver.findElement(VALIDATE_BUTTON).isDisplayed()) {
                 driver.findElement(MORE_HORIZ_BUTTON).click();

@@ -14,6 +14,7 @@ public final class TestData {
     public static final String ACCOUNTANT = "qa.accountant@example.test";
     public static final String APPROVAL_MANAGER = "qa.approver@example.test";
     public static final String COMPANY2_USER = "qa.company2.user@example.test";
+    public static final String PURCHASE_REQUESTER = "qa.purchase.requester@example.test";
 
     public static final String CUSTOMER_ONE = "QA Customer One";
     public static final String CUSTOMER_TWO = "QA Customer Two";

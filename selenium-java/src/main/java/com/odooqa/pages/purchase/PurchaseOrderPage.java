@@ -12,6 +12,8 @@ import java.util.List;
 
 public class PurchaseOrderPage extends BasePage {
     private static final By CONFIRM_ORDER_BUTTON = By.xpath("//button[normalize-space(.)='Confirm Order']");
+    private static final By APPROVE_ORDER_BUTTON = By.xpath("//button[normalize-space(.)='Approve Order']");
+    private static final By CURRENT_STATE_BUTTON = By.cssSelector(".o_arrow_button_current");
     private static final By NAME_FIELD = By.cssSelector(".o_field_widget[name='name'] span");
 
     public PurchaseOrderPage(WebDriver driver) {
@@ -45,18 +47,67 @@ public class PurchaseOrderPage extends BasePage {
 
         List<WebElement> qtyInputs = driver.findElements(By.cssSelector("div[name='product_qty'] input"));
         WebElement qtyInput = qtyInputs.get(qtyInputs.size() - 1);
-        qtyInput.clear();
-        qtyInput.sendKeys(String.valueOf(quantity));
+        setValueAtomically(qtyInput, String.valueOf(quantity));
 
         List<WebElement> priceInputs = driver.findElements(By.cssSelector("div[name='price_unit'] input"));
         WebElement priceInput = priceInputs.get(priceInputs.size() - 1);
-        priceInput.clear();
-        priceInput.sendKeys(String.valueOf(unitPrice));
+        setValueAtomically(priceInput, String.valueOf(unitPrice));
         priceInput.sendKeys(org.openqa.selenium.Keys.TAB);
     }
 
     public void confirmOrder() {
         jsClick(waitClickable(CONFIRM_ORDER_BUTTON));
+    }
+
+    /** Only reachable once the order is in the "To Approve" state (a
+     * company with po_double_validation='two_step' routes orders above the
+     * threshold here instead of straight to "purchase" on Confirm Order) --
+     * and only by a user with enough Purchase rights to self-approve. */
+    public void approveOrder() {
+        jsClick(waitClickable(APPROVE_ORDER_BUTTON));
+    }
+
+    /**
+     * The statusbar stepper's "current" class can still point at the
+     * previous step for a moment after a state-changing click resolves
+     * (the model update and the stepper's re-render aren't the same
+     * tick) -- poll for the expected label rather than reading the
+     * stepper once, which can catch it mid-transition. Odoo's Owl
+     * framework can also leave a stale duplicate stepper node behind
+     * mid-transition (same quirk BasePage.waitVisible works around), so
+     * check every match rather than assuming the first is the live one.
+     *
+     * The server-side state change can also succeed while the client
+     * stays stuck rendering the old stepper (the same class of issue
+     * InvoicePage.post() works around) -- reload once if the expected
+     * label hasn't shown up quickly, rather than waiting out the full
+     * timeout against a client that's never going to repaint on its own.
+     */
+    public void waitForState(String expectedLabel) {
+        if (hasState(expectedLabel, Duration.ofSeconds(15))) {
+            return;
+        }
+        driver.navigate().refresh();
+        if (!hasState(expectedLabel, Duration.ofSeconds(20))) {
+            throw new org.openqa.selenium.TimeoutException(
+                    "Expected purchase order state '" + expectedLabel + "' never appeared, even after reload");
+        }
+    }
+
+    private boolean hasState(String expectedLabel, Duration timeout) {
+        try {
+            new WebDriverWait(driver, timeout).until(d -> {
+                for (WebElement el : d.findElements(CURRENT_STATE_BUTTON)) {
+                    if (expectedLabel.equals(el.getText().trim())) {
+                        return true;
+                    }
+                }
+                return false;
+            });
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     public void openReceiptSmartButton() {

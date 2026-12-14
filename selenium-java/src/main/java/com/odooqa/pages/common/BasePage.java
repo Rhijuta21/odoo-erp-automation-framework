@@ -67,6 +67,25 @@ public abstract class BasePage {
         ((JavascriptExecutor) driver).executeScript("arguments[0].click();", element);
     }
 
+    /**
+     * sendKeys() on a numeric field that recomputes/re-renders on every
+     * keystroke (e.g. a quantity field whose line total updates live) can
+     * race Owl's re-render between characters -- observed silently
+     * dropping trailing digits (typing "10" landing as just "1"). Setting
+     * the value directly and dispatching real input/change events sets
+     * it atomically, matching Playwright's .fill() semantics instead of
+     * simulating individual keystrokes.
+     */
+    protected void setValueAtomically(WebElement element, String value) {
+        ((JavascriptExecutor) driver).executeScript(
+                "var el = arguments[0]; var value = arguments[1];" +
+                        "var nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;" +
+                        "nativeSetter.call(el, value);" +
+                        "el.dispatchEvent(new Event('input', {bubbles: true}));" +
+                        "el.dispatchEvent(new Event('change', {bubbles: true}));",
+                element, value);
+    }
+
     protected WebElement clickButtonByText(String text) {
         WebElement button = waitClickable(By.xpath("//button[contains(normalize-space(.), '" + text + "')]"));
         jsClick(button);

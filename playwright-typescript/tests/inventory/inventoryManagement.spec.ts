@@ -63,6 +63,7 @@ test.describe("Inventory Management @e2e", () => {
       await quotationPage.addOrderLine(productCode, 20);
       await quotationPage.save();
       await quotationPage.confirmOrder();
+      await expect(page.locator('.o_field_widget[name="state"]')).toBeVisible();
       await deliveryPage.openFromSmartButton(page);
       await deliveryPage.validate();
       // The Validate click resolves before the backend finishes committing

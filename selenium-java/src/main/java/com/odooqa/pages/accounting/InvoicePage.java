@@ -28,16 +28,23 @@ public class InvoicePage extends BasePage {
      * empty (required field) -- posting silently fails validation and stays
      * Draft unless it's filled first. Customer invoices and credit notes
      * (Reverse) auto-populate this, so the empty check makes this a no-op
-     * there. When already populated, Odoo renders the field as a plain
-     * read-only button (not an &lt;input&gt;) until clicked into -- checking
-     * for the input's presence first avoids waiting forever on an
-     * &lt;input&gt; that will never appear. */
+     * there. When already populated, Odoo can instead render the field as
+     * a plain read-only button (not an &lt;input&gt;) until clicked into --
+     * but that element can also just not have rendered *yet*, so give the
+     * real &lt;input&gt; a bounded wait to show up before concluding it
+     * never will; an instant zero-wait findElements() check races the
+     * lazy render and wrongly treats "hasn't rendered yet" the same as
+     * "rendered read-only". */
     public void fillBillDateIfRequired() {
-        List<WebElement> matches = driver.findElements(INVOICE_DATE_INPUT);
-        if (matches.isEmpty()) {
+        WebElement dateInput;
+        try {
+            dateInput = new WebDriverWait(driver, Duration.ofSeconds(5)).until(d -> {
+                List<WebElement> matches = d.findElements(INVOICE_DATE_INPUT);
+                return matches.isEmpty() ? null : matches.get(0);
+            });
+        } catch (Exception e) {
             return;
         }
-        WebElement dateInput = waitVisible(INVOICE_DATE_INPUT);
         if (dateInput.getAttribute("value").isEmpty()) {
             String formatted = LocalDate.now().format(DateTimeFormatter.ofPattern("MM/dd/yyyy"));
             dateInput.click();

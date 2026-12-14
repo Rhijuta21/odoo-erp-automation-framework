@@ -41,10 +41,17 @@ public class InventoryAdjustmentPage extends BasePage {
                 "    return callKw('stock.location', 'search_read', [[['complete_name','=',locationName]], ['id']])" +
                 "      .then(function(locations) {" +
                 "        var locationId = locations[0].id;" +
-                "        return callKw('stock.quant', 'search_read', [[['product_id','=',productId],['location_id','=',locationId]], ['id']])" +
+                "        return callKw('stock.quant', 'search_read', [[['product_id','=',productId],['location_id','=',locationId]], ['id','quantity']])" +
                 "          .then(function(quants) {" +
                 "            if (quants.length > 0) {" +
-                "              return callKw('stock.quant', 'write', [[quants[0].id], {inventory_quantity: newQuantity}])" +
+                // Odoo can hold more than one quant row for the same
+                // product+location (e.g. split by lot/package) -- on-hand
+                // is their sum, so writing the target count onto just the
+                // first row while ignoring the others' quantity silently
+                // applies the wrong delta. Adjust only the first row, but
+                // by however much makes the SUM converge on newQuantity.
+                "              var sumOfOthers = quants.slice(1).reduce(function(total, q){ return total + q.quantity; }, 0);" +
+                "              return callKw('stock.quant', 'write', [[quants[0].id], {inventory_quantity: newQuantity - sumOfOthers}])" +
                 "                .then(function(){ return callKw('stock.quant', 'action_apply_inventory', [[quants[0].id]]); });" +
                 "            } else {" +
                 "              return callKw('stock.quant', 'create', [[{product_id: productId, location_id: locationId, inventory_quantity: newQuantity}]])" +

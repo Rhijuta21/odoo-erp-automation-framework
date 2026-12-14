@@ -21,13 +21,19 @@ export class InvoicePage extends BasePage {
    * empty (required field) -- posting silently fails validation and stays
    * Draft unless it's filled first. Customer invoices and credit notes
    * (Reverse) auto-populate this, so the empty check makes this a no-op
-   * there. When already populated, Odoo renders the field as a plain
-   * read-only button (not an <input>) until clicked into -- checking
-   * .count() first avoids waiting on an <input> locator that will never
-   * appear and hanging the whole chain. */
+   * there. When already populated, Odoo can instead render the field as a
+   * plain read-only button (not an <input>) until clicked into -- but
+   * that element can also just not have rendered *yet*, so give the real
+   * <input> a bounded wait to show up before concluding it never will;
+   * an instant zero-wait count() check races the lazy render and wrongly
+   * treats "hasn't rendered yet" the same as "rendered read-only". */
   async fillBillDateIfRequired() {
     const dateInput = this.page.locator('.o_field_widget[name="invoice_date"] input');
-    const hasInput = (await dateInput.count()) > 0;
+    const hasInput = await dateInput
+      .first()
+      .waitFor({ state: "attached", timeout: 5_000 })
+      .then(() => true)
+      .catch(() => false);
     const currentValue = hasInput ? await dateInput.inputValue().catch(() => "") : "not-empty";
     if (currentValue === "") {
       const today = new Date();
