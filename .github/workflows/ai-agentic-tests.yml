@@ -25,36 +25,45 @@ env:
 jobs:
   agentic-tests:
     runs-on: ubuntu-latest
-    # No key configured in this repo's secrets yet -- skip cleanly
-    # instead of failing the run every week until one is added.
-    if: ${{ secrets.ANTHROPIC_API_KEY != '' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
+      # The "secrets" context isn't usable in an `if:` at all (job or
+      # step) -- actionlint's "context not allowed here" error is what
+      # caught this. The documented workaround is exactly what this
+      # workflow already does elsewhere: expose the secret via `env:`
+      # first, then gate on the `env` context instead, which IS allowed
+      # in `if:`. Still exactly "skip cleanly instead of failing the run
+      # every week until a key is added."
       - uses: actions/setup-python@v5
+        if: ${{ env.ANTHROPIC_API_KEY != '' }}
         with:
           python-version: "3.11"
 
       - uses: actions/setup-node@v4
+        if: ${{ env.ANTHROPIC_API_KEY != '' }}
         with:
           node-version: "20"
 
       - name: Bootstrap and seed Odoo
+        if: ${{ env.ANTHROPIC_API_KEY != '' }}
         run: bash scripts/ci/bootstrap-odoo.sh
 
       - name: Install AI agentic testing suite
+        if: ${{ env.ANTHROPIC_API_KEY != '' }}
         working-directory: ai-agentic-testing
         run: |
           npm install
           npx playwright install --with-deps chromium
 
       - name: Run agentic tests
+        if: ${{ env.ANTHROPIC_API_KEY != '' }}
         working-directory: ai-agentic-testing
         run: npx playwright test
 
       - name: Upload report
-        if: always()
+        if: ${{ always() && env.ANTHROPIC_API_KEY != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: ai-agentic-report
