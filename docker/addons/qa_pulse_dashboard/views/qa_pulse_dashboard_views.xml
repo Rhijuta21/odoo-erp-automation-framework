@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="0">
+        <record model="ir.ui.view" id="qa_pulse_dashboard_form">
+            <field name="name">qa.pulse.dashboard.form</field>
+            <field name="model">qa.pulse.dashboard</field>
+            <field name="arch" type="xml">
+                <form string="QA Pulse" create="false" edit="false" delete="false">
+                    <div class="o_qa_pulse_dashboard p-4">
+                        <h1>QA Pulse</h1>
+                        <p class="text-muted">Live counts pulled straight from CRM, Sales, Accounting, and Inventory -- nothing stored here of its own.</p>
+                        <div class="row mt-4">
+                            <div class="col-3">
+                                <div class="o_qa_pulse_card p-3">
+                                    <div class="o_qa_pulse_label">Open Leads</div>
+                                    <field name="open_lead_count" class="o_qa_pulse_value" readonly="1"/>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="o_qa_pulse_card p-3">
+                                    <div class="o_qa_pulse_label">Sales Orders (this month)</div>
+                                    <field name="sale_order_count" class="o_qa_pulse_value" readonly="1"/>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="o_qa_pulse_card p-3">
+                                    <div class="o_qa_pulse_label">Unpaid Customer Invoices</div>
+                                    <field name="unpaid_invoice_count" class="o_qa_pulse_value" readonly="1"/>
+                                </div>
+                            </div>
+                            <div class="col-3">
+                                <div class="o_qa_pulse_card p-3">
+                                    <div class="o_qa_pulse_label">Products Out of Stock</div>
+                                    <field name="low_stock_product_count" class="o_qa_pulse_value" readonly="1"/>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </field>
+        </record>
+
+        <record model="qa.pulse.dashboard" id="qa_pulse_dashboard_singleton">
+            <field name="name">QA Pulse</field>
+        </record>
+
+        <record model="ir.actions.act_window" id="qa_pulse_dashboard_action_singleton">
+            <field name="name">QA Pulse</field>
+            <field name="res_model">qa.pulse.dashboard</field>
+            <field name="view_mode">form</field>
+            <field name="view_id" ref="qa_pulse_dashboard_form"/>
+            <field name="target">current</field>
+            <field name="res_id" eval="ref('qa_pulse_dashboard_singleton')"/>
+        </record>
+
+        <menuitem
+            id="menu_qa_pulse_root"
+            name="QA Pulse"
+            sequence="5"/>
+        <menuitem
+            id="menu_qa_pulse_dashboard"
+            name="Dashboard"
+            parent="menu_qa_pulse_root"
+            action="qa_pulse_dashboard_action_singleton"
+            sequence="1"/>
+    </data>
+</odoo>

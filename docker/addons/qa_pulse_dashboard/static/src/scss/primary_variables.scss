@@ -1,0 +1,26 @@
+// Refreshed brand color for the backend web client. The
+// `web._assets_primary_variables` bundle includes web's own
+// primary_variables.scss BEFORE any other module's contribution (module
+// dependency order), confirmed against addons/web/__manifest__.py on the
+// 20.0 branch -- so a `!default` assignment here would never win (the
+// `!default` guard only takes effect on a variable's FIRST assignment,
+// and web's own stock value already claims that slot). A plain
+// reassignment is correct and simplest: SCSS compiles sequentially, so
+// this file running after web's own unconditionally overwrites it for
+// every later reference, with no load-order guesswork needed.
+$o-community-color: #7c3a52;
+$o-brand-odoo: $o-community-color;
+$o-brand-primary: $o-community-color;
+$o-action: $o-brand-primary;
+
+// Variables derived from $o-brand-odoo/$o-brand-primary by *other*
+// `*.variables.scss` files (e.g. web/static/src/webclient/navbar/navbar.variables.scss's
+// `$o-navbar-background: $o-brand-odoo !default;`) are concretized to the
+// STOCK value before this file ever runs: within the 'web._assets_primary_variables'
+// bundle, web's own primary_variables.scss plus every matching `*.variables.scss`
+// file all belong to 'web' (loaded first, as a fixed block per that module's
+// own manifest order), and only then does this module's contribution run --
+// confirmed live (the navbar kept the stock color after only reassigning
+// $o-brand-odoo above). A derived variable reassigned once is not a live
+// binding, so it must be overridden a second time, directly, here.
+$o-navbar-background: $o-community-color;

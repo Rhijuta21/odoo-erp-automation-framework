@@ -1,0 +1,21 @@
+.o_qa_pulse_dashboard {
+    .o_qa_pulse_card {
+        background-color: #f8f9fa;
+        border: 1px solid rgba(124, 58, 82, 0.2);
+        border-radius: 8px;
+    }
+
+    .o_qa_pulse_label {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #6c757d;
+        margin-bottom: 6px;
+    }
+
+    .o_qa_pulse_value {
+        font-size: 28px;
+        font-weight: 600;
+        color: #7c3a52;
+    }
+}

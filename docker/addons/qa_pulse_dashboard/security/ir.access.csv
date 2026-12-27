@@ -1,0 +1,2 @@
+id,name,model_id,group_id/id,operation,domain
+access_qa_pulse_dashboard_user,qa.pulse.dashboard,qa.pulse.dashboard,base.group_user,r,
